@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promotion Prep | UPGB</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Promotion Interview Prep 2025-26</h1>
+            <p>Uttar Pradesh Gramin Bank</p>
+        </div>
+        <nav>
+            <button id="tab-study" class="nav-btn active" onclick="showTab('study')">Study Guide</button>
+            <button id="tab-mock" class="nav-btn" onclick="showTab('mock')">Mock Test</button>
+        </nav>
+    </header>
+
+    <main id="app">
+        <!-- Study Guide Section -->
+        <section id="study-section" class="tab-content active-tab">
+            <div id="policy-container">
+                <!-- Policies will be injected here -->
+            </div>
+        </section>
+
+        <!-- Mock Test Section -->
+        <section id="mock-section" class="tab-content">
+            <div class="quiz-controls">
+                <div class="score-board">
+                    <span>Questions: <span id="q-count">0</span></span>
+                    <span>Revealed: <span id="rev-count">0</span></span>
+                </div>
+            </div>
+            <div id="quiz-container">
+                <!-- Questions will be injected here -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Generated for Promotion Exercise 2025-26. Based on Circulars updated till 01.09.2025.</p>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
