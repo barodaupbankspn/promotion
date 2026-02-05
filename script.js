@@ -1,5 +1,7 @@
 const SEEN_QS_KEY = 'upgb_seen_questions';
+const SESSION_QS_KEY = 'upgb_session_questions';
 const SCORE_KEY = 'upgb_quiz_score';
+const QUESTIONS_PER_SESSION = 10; // Show 10 questions per session
 
 document.addEventListener('DOMContentLoaded', () => {
     initStudyGuide();
@@ -33,35 +35,51 @@ function togglePolicy(header) {
     header.parentElement.classList.toggle('active');
 }
 
+// Fisher-Yates shuffle algorithm for true randomization
+function fisherYatesShuffle(array) {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
 function initMockTest() {
     const container = document.getElementById('quiz-container');
     if (!studyData || !studyData.questions) return;
 
     container.innerHTML = ''; // Clear existing
 
-    // Get seen questions from localStorage
+    // Get session questions from localStorage (questions shown in current session)
+    let sessionIds = JSON.parse(localStorage.getItem(SESSION_QS_KEY)) || [];
+
+    // Get all seen questions from localStorage (for long-term tracking)
     let seenIds = JSON.parse(localStorage.getItem(SEEN_QS_KEY)) || [];
 
-    // Filter out seen questions
-    let availableQs = studyData.questions.filter(q => !seenIds.includes(q.id));
+    // Filter out questions already shown in this session
+    let availableQs = studyData.questions.filter(q => !sessionIds.includes(q.id));
 
-    // If all questions seen, offer a reset or just show all shuffled
+    // If no questions left in current pool, show completion message
     if (availableQs.length === 0) {
         const resetMsg = document.createElement('div');
         resetMsg.className = 'quiz-card';
         resetMsg.innerHTML = `
-            <div class="question-text">You have seen all available questions!</div>
-            <button class="reveal-btn" onclick="resetQuizProgress()">Restart Quiz</button>
+            <div class="question-text">🎉 You've completed this session! Click Refresh for more questions.</div>
+            <button class="refresh-btn" onclick="refreshQuiz()">🔄 Refresh Quiz</button>
         `;
         container.appendChild(resetMsg);
         return;
     }
 
-    // Shuffle available questions
-    const shuffled = [...availableQs].sort(() => Math.random() - 0.5);
+    // Use Fisher-Yates shuffle for true randomization
+    const shuffled = fisherYatesShuffle(availableQs);
 
-    // Limit to a "batch" of 10 or show all available? Let's show all available but shuffled.
-    shuffled.forEach((q, index) => {
+    // Take limited number of questions per session
+    const questionsToShow = shuffled.slice(0, Math.min(QUESTIONS_PER_SESSION, shuffled.length));
+
+    // Render questions
+    questionsToShow.forEach((q) => {
         const div = document.createElement('div');
         div.className = 'quiz-card';
         div.id = `q-card-${q.id}`;
@@ -85,7 +103,16 @@ function initMockTest() {
             ${explanationHtml}
         `;
         container.appendChild(div);
+
+        // Mark as shown in session (but not answered yet)
+        if (!sessionIds.includes(q.id)) {
+            sessionIds.push(q.id);
+        }
     });
+
+    // Save session questions
+    localStorage.setItem(SESSION_QS_KEY, JSON.stringify(sessionIds));
+    updateUIStats();
 }
 
 window.checkAnswer = function (qId, optIndex, btn) {
@@ -106,7 +133,7 @@ window.checkAnswer = function (qId, optIndex, btn) {
 
     if (expBox) expBox.classList.add('visible');
 
-    // Mark as seen
+    // Mark as seen (long-term tracking)
     markAsSeen(qId);
 };
 
@@ -128,20 +155,44 @@ function saveScore(points) {
 
 function updateUIStats() {
     const qCountEl = document.getElementById('q-count');
-    const revCountEl = document.getElementById('rev-count');
+    const scoreEl = document.getElementById('score-count');
+    const sessionCountEl = document.getElementById('session-count');
 
     let seenIds = JSON.parse(localStorage.getItem(SEEN_QS_KEY)) || [];
+    let sessionIds = JSON.parse(localStorage.getItem(SESSION_QS_KEY)) || [];
     let score = localStorage.getItem(SCORE_KEY) || 0;
 
     if (qCountEl) qCountEl.textContent = `${seenIds.length} / ${studyData.questions.length}`;
-    if (revCountEl) {
-        document.querySelector('.score-board span:nth-child(2)').childNodes[0].nodeValue = "Score: ";
-        revCountEl.textContent = score;
-    }
+    if (scoreEl) scoreEl.textContent = score;
+    if (sessionCountEl) sessionCountEl.textContent = sessionIds.length;
 }
 
+// Refresh quiz - clear session questions but keep long-term progress
+window.refreshQuiz = function () {
+    const refreshBtn = document.querySelector('.refresh-btn, .refresh-icon');
+
+    // Add animation class
+    if (refreshBtn) {
+        refreshBtn.classList.add('refreshing');
+        setTimeout(() => refreshBtn.classList.remove('refreshing'), 600);
+    }
+
+    // Clear session questions (allows seeing questions again)
+    localStorage.removeItem(SESSION_QS_KEY);
+
+    // Keep seenIds and score intact
+    // Re-initialize the mock test
+    setTimeout(() => {
+        initMockTest();
+    }, 300);
+};
+
+// Reset all progress (for complete restart)
 window.resetQuizProgress = function () {
-    localStorage.removeItem(SEEN_QS_KEY);
-    localStorage.removeItem(SCORE_KEY);
-    location.reload();
+    if (confirm('This will reset ALL your progress including yourscores. Are you sure?')) {
+        localStorage.removeItem(SEEN_QS_KEY);
+        localStorage.removeItem(SESSION_QS_KEY);
+        localStorage.removeItem(SCORE_KEY);
+        location.reload();
+    }
 };

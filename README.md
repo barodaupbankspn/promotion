@@ -4,13 +4,17 @@ An interactive, responsive single-page web application designed for Uttar Prades
 
 ## 🚀 Features
 
--   **Study Guide**: Comprehensive modules covering Retail Loans, Recovery Policy (NPA/IRAC), Audit Frameworks, and General Banking.
+-   **Comprehensive Study Guide**: 9 modules covering Retail Loans, NPA/IRAC, Audit, General Banking, Credit Assessment, Priority Sector Lending, Digital Banking, Government Schemes, and Grievance Redressal.
 -   **Rate of Interest (ROI) Table**: Latest interest rates (Advances) as per UPGB 2025-26 circulars.
--   **Smart Mock Test**: 
-    -   Randomized MCQ questions with 4 options.
-    -   **No Duplication**: Tracks seen questions across sessions using `localStorage`.
+-   **Enhanced Mock Test**: 
+    -   **60 MCQ Questions**: Expanded question bank covering all banking topics with varied difficulty levels.
+    -   **Fisher-Yates Randomization**: True random distribution using proper shuffling algorithm instead of biased sorting.
+    -   **Session-Based Tracking**: Shows 10 questions per session with no duplicates until refresh.
+    -   **Refresh Button**: Get new set of randomized questions with smooth rotation animation (🔄).
+    -   **No Duplication**: Tracks seen questions across sessions using `localStorage` - no repeats within same session.
     -   **Detailed Explanations**: Instant feedback and "Why is this correct?" context for every answer.
-    -   **Persistent Scoring**: Keeps track of your unique question progress and total score.
+    -   **Persistent Progress**: Keeps track of total questions answered and score across all sessions.
+    -   **Enhanced Score Board**: Displays Total Answered, Score, and current session count.
 -   **Expandable UI**: Accordion-style study modules for a clean, focused reading experience.
 -   **Mobile Responsive**: Optimized for viewing on smartphones and tablets.
 
@@ -34,8 +38,10 @@ promotion_app/
 
 1.  Clone this repository or download the ZIP.
 2.  Open `index.html` in any modern web browser (Chrome, Edge, Safari, Firefox).
-3.  **Study Guide**: Click on policy headers to expand and read detailed explanations.
-4.  **Mock Test**: Click an option to answer. Use the "Reset Progress" button at the end to shuffle and start fresh.
+3.  **Study Guide**: Click on policy headers to expand and read detailed explanations (9 comprehensive topics).
+4.  **Mock Test**: Click an option to answer. Questions are randomized using Fisher-Yates algorithm.
+5.  **Refresh Quiz**: Click the 🔄 button to get a new set of 10 random questions without losing your progress.
+6.  **Track Progress**: Monitor your "Total Answered", "Score", and "In Session" counts in the score board.
 
 ## ⚖️ Disclaimer
 

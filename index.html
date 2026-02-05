@@ -30,9 +30,13 @@
         <section id="mock-section" class="tab-content">
             <div class="quiz-controls">
                 <div class="score-board">
-                    <span>Questions: <span id="q-count">0</span></span>
-                    <span>Revealed: <span id="rev-count">0</span></span>
+                    <span>Total Answered: <span id="q-count">0</span></span>
+                    <span>Score: <span id="score-count">0</span></span>
+                    <span>In Session: <span id="session-count">0</span></span>
                 </div>
+                <button class="refresh-btn" onclick="refreshQuiz()" title="Get new set of questions">
+                    <span class="refresh-icon">🔄</span> Refresh Quiz
+                </button>
             </div>
             <div id="quiz-container">
                 <!-- Questions will be injected here -->
